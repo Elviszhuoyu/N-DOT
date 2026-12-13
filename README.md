@@ -1,68 +1,91 @@
+**English** | [简体中文](README_CN.md)
+
 # N·DOT
 
-[打开 N·DOT](https://ndot.zhuoyulabs.com/)　·　[作者主页](https://work.zhuoyulabs.com/)
+[![Live Studio](docs/showcase/live-studio.svg)](https://ndot.zhuoyulabs.com/?lang=en)
 
-做材质时，我经常只想先看一眼。扫描波经过山坡，等高线会怎么走？血条扣掉一截以后，橙色的那段要留多久才舒服？
+Try a shader in the browser, change one thing, then bring the result into Unreal Engine as an editable material graph.
 
-我把这些小实验放进了浏览器。你可以直接拖参数、换角度，觉得有用再把节点带回 Unreal Engine。第一次来，建议从 **04 着色器库** 开始。
+[Open the studio](https://ndot.zhuoyulabs.com/?lang=en) · [Try a terrain scan](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-survey) · [Paint a flow map](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0)
 
-![N·DOT 在山谷里扫描，坡上的点和露出轮廓的信标](images/survey.jpg)
+N·DOT runs in a WebGL 2 browser. The portable edition fits in one HTML file and works offline. This public repository contains the guide and screenshots. Source code and binaries are not included.
 
-## 先在山谷里点一下
+<p>
+  <img width="74%" src="docs/showcase/studio.png" alt="N·DOT desktop studio with iridescent knot and six experiments">
+  <img width="22.8%" src="docs/showcase/studio-mobile.png" alt="Mobile studio with five floating controls">
+</p>
 
-选 **地形脉冲 · 隐藏目标**。点一下地面换波源，再点「定格并调半径」。把波前慢慢推过信标，观察它从出现到淡出的过程。
+## 62 interactive shaders you can take apart
 
-在 UE 里试的时候，先摆一块有起伏的地面，再放两个独立物体当信标。地面和信标共用扫描原点与半径。只把节点贴在一个平面上，看到的主要是一圈光和点阵。平面没有海拔变化，自然也画不出一圈圈等高线。
+Start with the [delayed damage bar](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-damage). Lower the health value and watch the striped section catch up. Open **Engine setup**, copy the native UE nodes and paste them into an empty Material Editor graph. Use the **User Interface** domain and connect the color output to **Final Color**.
 
-下面三张来自 UE 5.6.1。我单独做了一块有起伏的地面，放了四根信标，只留下扫描和描边，方便看清半径和显隐之间的关系。
+| WebGL · Browser preview | UE 5.6.1 · Native material output |
+|:--:|:--:|
+| ![WebGL health bar with a striped damage trail](docs/showcase/web-health-54.png) | ![UE render target captured after pasting and compiling the native graph](docs/showcase/ue56-health-54.png) |
 
-| 0.52 米 | 1.62 米 | 2.38 米 |
-| --- | --- | --- |
-| ![扫描刚开始](images/ridge-52.png) | ![近处的两个信标亮起](images/ridge-162.png) | ![四个信标都在范围内](images/ridge-238.png) |
+<!-- Optional full Material Editor screenshot for this test. Save as docs/showcase/ue56-material-editor.png, hide private paths and show the same Health, Loss and Age. -->
 
-## 想看节点是怎么连的？
+Both views use 54% health and a 32-point loss at the start of the hit. Compare the end of the green bar and the width of the orange trail. The UE image is a render target from the compiled graph. The browser adds a numeric readout and tick marks. In Unreal, put those in UMG.
 
-打开配方下方的 **UE 原生节点 · HLSL 与接线**。从输出端点进任意一个输入，就能往回追。想看整体结构，切到「全图」。
+**105 native node graphs** use editable material expressions. **119 HLSL Custom groups** package code with wired inputs. Those counts include variants and tools outside the shader library. Choose the native graph to follow the math, or Custom to edit HLSL. Check the wiring note for required textures, material domain and outputs.
 
-![血条合成的节点分支和接线说明](images/branch.jpg)
+Other starting points include [Pre-Z layered transparency](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=prez-layered-translucency) and [terrain pulse scanning](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-survey). Try the scan on a slope. A flat plane has no elevation changes to reveal. The terrain, beacon and outline use separate materials.
 
-- **复制 UE 原生节点**。在 UE5 的材质编辑器空白处按 Ctrl+V。你可以拆开连线、换颜色，也可以只拿走其中一段。
-- **复制 HLSL 节点组**。得到一个 Custom 节点和已接好的参数。要改公式，在详情面板里修改 Code，或单独复制网页中的 HLSL。
+<details>
+<summary>UE 5.6.1 · How the same scan reveals four hidden beacons</summary>
 
-拿 **UI 血量 · 延迟扣减** 试一遍。新建材质，把 Material Domain 设为 User Interface，粘贴原生图，把 ND_Color 接到 Final Color。试着把 Age 从 0 拖到 1，橙色斜纹会往回收。
+This test scene isolates the material on a small ridge. Four beacon meshes share the ground’s scan origin and radius. Increasing the radius brings two and then four beacons into range.
 
-| 浏览器预览 | UE 5.6.1 材质实测 |
-| --- | --- |
-| ![网页里的分格血条与数字](images/gauge.jpg) | ![用原生图在 UE 中画出的绿色分格血条和橙色拖尾](images/ue-gauge.png) |
+| 0.52 m | 1.62 m | 2.38 m |
+|:--:|:--:|:--:|
+| ![0](docs/showcase/ue56-ridge-52.png) | ![2](docs/showcase/ue56-ridge-162.png) | ![4](docs/showcase/ue56-ridge-238.png) |
 
-两张图都是 10 格，血量 54%，刚损失 32%。UE 里的底槽、亮边、斜纹和加号都由节点生成，数字留给 UMG 绑定游戏里的实际数值。网页里的场景、模型、贴图和游戏事件不会跟着剪贴板走。某些复杂效果在原生图里用了更少的采样，接线说明里写了取舍。
+</details>
 
-## 一座山谷，两种画法
+## Bake animation and face shadows in the browser
 
-到 **地形与后期**，把雪线拉低，再把坡度阈值收紧。看看雪从哪里退去，什么地方先露出石头。
+- [GLB → VAT](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=vat) · Play the silk sample or import an animated GLB. Set the sample rate and bake. Export the mesh with its displacement and normal maps. Keep the lookup UVs intact when importing.
+- [OBJ → Face SDF](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=anime-face-sdf) · Load a UV-mapped face, rotate the light and inspect the shadow edge. Export a single angle, a 16-view atlas or the two-direction threshold map.
 
-![山谷全景，草地、林地、山顶积雪和湖边塔楼](images/valley.jpg)
+![VAT playback, sampling rate and texture dimensions](docs/showcase/vat-baker.png)
 
-换成 **青绿 · 泼彩山水**，试试同一座山的另一种画法。转动镜头，再切回原图对照。
+## 20 texture patterns, five outputs
 
-![山谷的青绿泼彩后期效果](images/ink.jpg)
+[Draw a current](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0) and select **Flow preview**. Switch patterns to see the same strokes push a different surface. Try [terrain contours](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=contours) for a graphic height mask. The five outputs are height, normal, curvature, ambient occlusion and flow map. Export the channel you need as PNG.
 
-## 用两张贴图让模型动起来
+![A four-stroke flow field painted in N·DOT](docs/showcase/flow-map.png)
 
-在 **VAT 动画** 里选「蝶翼振翅」，拖动回放进度。再看偏移图和法线图，观察一帧动画在纹理里占多少行。想换成自己的动作，可以导入带动画的 GLB。换模型时请把网格、查表 UV 和对应的贴图一起换。
+## Leave tracks in grass, then move up to the valley
 
-![蝶翼的 GPU 贴图回放、采样率和纹理尺寸](images/vat.jpg)
+[Drag through grass](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=pipelines&id=accumulate) to see how a render target keeps a trail after the cursor moves on. Compare the reset and fade behavior with snow and tire tracks. In the [four-season valley](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=valley), switch from rain to snow, then open [ink wash](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=wash) and move the camera to see the brushwork follow the terrain.
 
-## 换个角度看材料
+![Ink wash on a moving 3D landscape](docs/showcase/ink-valley.png)
 
-在首页拖动环结，观察高光怎么沿着曲面走。点「材质对比」，把两边粗糙度拉开，看看同一盏灯会变成什么样。
+## Compare two finishes under the same light
 
-![瓷白主题下的薄膜环结](images/studio.jpg)
+[Open the A/B desk](https://ndot.zhuoyulabs.com/?lang=en&page=studio&tab=compare). Load a local GLB or OBJ, add an HDR environment and swap textures or change roughness. Keep the lighting fixed while comparing the highlight. A shared experiment link won't include your files.
 
-![深色主题下的幻彩珠光车漆](images/pearl.jpg)
+## Find the draw call and check the budget
 
----
+[RenderDoc notes for UE 5.5](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=renderdoc) walk through capture pitfalls. The [budget tools](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=budget&id=memory) cover texture memory, texel density, frame time and LODs. For travel or a studio network without internet access, open the portable HTML locally. Scripts, fonts and lighting data are bundled with it.
 
-这是 N·DOT 的公开展示页。图片来自网页实拍和独立 UE 材质测试。项目源码、第三方资产和引擎工程未随仓库发布。
+## Five-minute feature map
 
-[进入工作台](https://ndot.zhuoyulabs.com/)　·　[联系作者](https://work.zhuoyulabs.com/)
+| Workspace | Who it's for | First thing to try |
+|---|---|---|
+| [01 Studio](https://ndot.zhuoyulabs.com/?lang=en&page=studio&tab=compare) | LookDev artists | Compare two finishes on the same mesh |
+| [02 Shaders](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=prez-layered-translucency) | Material artists and TAs | Inspect a depth prepass and copy the graph |
+| [03 Optics](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0) | Texture and VFX artists | Paint direction vectors and export a map |
+| [04 Profiling](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=renderdoc) | Rendering and performance teams | Trace a bad pixel back to its draw |
+| [05 Prompts](https://ndot.zhuoyulabs.com/?lang=en&page=prompts&tab=workbench) | Artists writing technical briefs | Add project constraints to a prompt |
+
+Use **?** for shortcuts or **Ctrl+K** to search. English covers controls, titles and summaries. Original Chinese prompt bodies and longer capture notes are marked in place.
+
+## What we verified
+
+- **Unreal Engine 5.6.1** · On Windows with D3D11 / SM5, the two test runs covered 105 native graphs and 119 Custom groups. We imported the graphs, connected outputs, supplied test textures where needed, compiled, saved and reopened the materials. WebGL shows the technique. Lighting, mesh UVs, textures and post-processing still affect the final image.
+- **Android Vulkan** · One Adreno 750 phone ran a UE 5.8.4 valley test at 3200 × 1440 with 2,698 trees. Median GPU time was 12.68 ms for the base scene and 14.36 ms with ink wash and a 2 px outline. We discarded the first 300 of 1,020 frames per setting. These numbers describe that UE scene only.
+- **Offline** · Local Chrome tests opened the single HTML file with the network disabled. No CDN is required.
+- **Unity** · URP examples are integration references. Selected HLSL snippets passed static DXC checks. Unity Editor and device tests are pending.
+
+[Zhuoyu Labs](https://work.zhuoyulabs.com/) · [Author on GitHub](https://github.com/Elviszhuoyu) · [Sphere icon by Gravity UI](https://github.com/gravity-ui/icons/blob/main/LICENSE)
