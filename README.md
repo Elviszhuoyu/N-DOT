@@ -2,7 +2,15 @@
 
 **English**　|　[简体中文](README_CN.md)
 
-# N·DOT
+<br /><br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/brand-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/showcase/brand-light.svg" />
+  <img alt="N·DOT" src="docs/showcase/brand-light.svg" height="46" />
+</picture>
+
+<br /><br />
 
 **Zero-Install Real-Time Shader Lab, Native UE5 Material Graph Builder & Dual-Engine TA Toolkit**
 

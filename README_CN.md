@@ -2,7 +2,15 @@
 
 **简体中文**　|　[English](README.md)
 
-# N·DOT
+<br /><br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/showcase/brand-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/showcase/brand-light.svg" />
+  <img alt="N·DOT" src="docs/showcase/brand-light.svg" height="46" />
+</picture>
+
+<br /><br />
 
 **面向游戏技术美术（TA）的实时着色器实验室、UE 5 原生节点工坊与双引擎管线工具箱**
 
