@@ -1,91 +1,161 @@
-**English** | [简体中文](README_CN.md)
+**English**　|　[Chinese](README_CN.md)
 
 # N·DOT
 
-[![Live Studio](docs/showcase/live-studio.svg)](https://ndot.zhuoyulabs.com/?lang=en)
+Try a material in the browser, then bring its editable graph and textures into the engine.
 
-Try a shader in the browser, change one thing, then bring the result into Unreal Engine as an editable material graph.
+[Draw a ripple](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=pipelines&id=wave) · [Explore the valley](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=valley) · [Relight the head](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=anime-face-sdf) · [Open the studio](https://ndot.zhuoyulabs.com/?lang=en)
 
-[Open the studio](https://ndot.zhuoyulabs.com/?lang=en) · [Try a terrain scan](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-survey) · [Paint a flow map](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0)
+![Live strokes in WebGL on the left and UE 5.8.4 Play In Editor on the right](docs/showcase/en/water.webp)
 
-N·DOT runs in a WebGL 2 browser. The portable edition fits in one HTML file and works offline. This public repository contains the guide and screenshots. Source code and binaries are not included.
+**Watch the second ripple after the stroke.** Each side shows 36 captured frames with similar input paths. Refraction, caustics and highlights follow the moving surface. Cross two strokes, release the pointer and watch the waves interfere and decay.
 
-<p>
-  <img width="74%" src="docs/showcase/studio.png" alt="N·DOT desktop studio with iridescent knot and six experiments">
-  <img width="22.8%" src="docs/showcase/studio-mobile.png" alt="Mobile studio with five floating controls">
-</p>
+The library contains 62 recipes. Eleven examples across two batches were tested in UE 5.8.4. Their native graphs use **zero Custom expressions** and require no project-specific material functions. The HLSL tab offers a separate Custom route.
 
-## 62 interactive shaders you can take apart
+## From WebGL to UE 5.8.4
 
-Start with the [delayed damage bar](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-damage). Lower the health value and watch the striped section catch up. Open **Engine setup**, copy the native UE nodes and paste them into an empty Material Editor graph. Use the **User Interface** domain and connect the color output to **Final Color**.
+### Four seasons · One viewpoint, three moods
 
-| WebGL · Browser preview | UE 5.6.1 · Native material output |
-|:--:|:--:|
-| ![WebGL health bar with a striped damage trail](docs/showcase/web-health-54.png) | ![UE render target captured after pasting and compiling the native graph](docs/showcase/ue56-health-54.png) |
+Switch between rain and winter in the [valley](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=valley), follow the shoreline and snow line, then enable [ink wash](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=wash). The browser is on the left and native UE materials on the right. The Default Lit terrain graph has 73 expressions.
 
-<!-- Optional full Material Editor screenshot for this test. Save as docs/showcase/ue56-material-editor.png, hide private paths and show the same Health, Loss and Age. -->
-
-Both views use 54% health and a 32-point loss at the start of the hit. Compare the end of the green bar and the width of the orange trail. The UE image is a render target from the compiled graph. The browser adds a numeric readout and tick marks. In Unreal, put those in UMG.
-
-**105 native node graphs** use editable material expressions. **119 HLSL Custom groups** package code with wired inputs. Those counts include variants and tools outside the shader library. Choose the native graph to follow the math, or Custom to edit HLSL. Check the wiring note for required textures, material domain and outputs.
-
-Other starting points include [Pre-Z layered transparency](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=prez-layered-translucency) and [terrain pulse scanning](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-survey). Try the scan on a slope. A flat plane has no elevation changes to reveal. The terrain, beacon and outline use separate materials.
+![After rain, deep winter and ink wash in WebGL and UE](docs/showcase/en/seasons.jpg)
 
 <details>
-<summary>UE 5.6.1 · How the same scan reveals four hidden beacons</summary>
+<summary>Inspect Landscape painting and RVT contact blending</summary>
 
-This test scene isolates the material on a small ridge. Four beacon meshes share the ground’s scan origin and radius. Increasing the radius brings two and then four beacons into range.
+Paint Wetland and Drainage on the Landscape. Enable Wetness and SnowM in the terrain material instance to adjust moisture and the snow line. Rocks sample the ground through a runtime virtual texture to blend their bases into the soil.
 
-| 0.52 m | 1.62 m | 2.38 m |
-|:--:|:--:|:--:|
-| ![0](docs/showcase/ue56-ridge-52.png) | ![2](docs/showcase/ue56-ridge-162.png) | ![4](docs/showcase/ue56-ridge-238.png) |
+![UE paint weights, RVT contact and a rock close-up in both renderers](docs/showcase/en/layers.jpg)
 
 </details>
 
-## Bake animation and face shadows in the browser
+### Pulse scan · How the beacons keep their texture
 
-- [GLB → VAT](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=vat) · Play the silk sample or import an animated GLB. Set the sample rate and bake. Export the mesh with its displacement and normal maps. Keep the lookup UVs intact when importing.
-- [OBJ → Face SDF](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=anime-face-sdf) · Load a UV-mapped face, rotate the light and inspect the shadow edge. Export a single angle, a 16-view atlas or the two-direction threshold map.
+![Browser scan and near and far UE captures](docs/showcase/en/scan.jpg)
 
-![VAT playback, sampling rate and texture dimensions](docs/showcase/vat-baker.png)
+[Terrain, beacon and outline](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-survey) use three graphs with 110, 69 and 104 expressions. The mesh keeps its UV shading. Custom Stencil supplies the ID and Custom Depth supplies depth. A four-tap outline runs Before DOF. Write shared Radius and Speed changes to the participating instances together.
 
-## 20 texture patterns, five outputs
+<details>
+<summary>See the three material tabs and native graph</summary>
 
-[Draw a current](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0) and select **Flow preview**. Switch patterns to see the same strokes push a different surface. Try [terrain contours](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=contours) for a graphic height mask. The five outputs are height, normal, curvature, ambient occlusion and flow map. Export the channel you need as PNG.
+![Terrain, beacons, outlines and the graph canvas](docs/showcase/en/passes.jpg)
 
-![A four-stroke flow field painted in N·DOT](docs/showcase/flow-map.png)
+</details>
 
-## Leave tracks in grass, then move up to the valley
+### Face SDF v2 · Light the form before painting
 
-[Drag through grass](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=pipelines&id=accumulate) to see how a render target keeps a trail after the cursor moves on. Compare the reset and fade behavior with snow and tire tracks. In the [four-season valley](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=valley), switch from rain to snow, then open [ink wash](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=landscape-ppv&id=wash) and move the camera to see the brushwork follow the terrain.
+![Web profiles and front view above, UE lighting and rotation below](docs/showcase/en/sculpt.jpg)
 
-![Ink wash on a moving 3D landscape](docs/showcase/ink-valley.png)
+[Orbit the head](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=anime-face-sdf) to inspect the cheek, jaw and ears, then change the light azimuth. Start with the bare sculpt. Closed lids and bangs are optional. The top row shows the web bust. The lower row tests the exported head shell in UE with 65 native expressions. The ears, neck, line art and fringe belong to the web preview.
 
-## Compare two finishes under the same light
+![Clear cel, industrial, painterly and clay previews](docs/showcase/en/looks.jpg)
 
-[Open the A/B desk](https://ndot.zhuoyulabs.com/?lang=en&page=studio&tab=compare). Load a local GLB or OBJ, add an HDR environment and swap textures or change roughness. Keep the lighting fixed while comparing the highlight. A shared experiment link won't include your files.
+<details>
+<summary>Fuse six shadow masks and export both PNG formats</summary>
 
-## Find the draw call and check the budget
+![Face SDF controls](docs/showcase/en/face.jpg)
 
-[RenderDoc notes for UE 5.5](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=renderdoc) walk through capture pitfalls. The [budget tools](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=budget&id=memory) cover texture memory, texel density, frame time and LODs. For travel or a studio network without internet access, open the portable HTML locally. Scripts, fonts and lighting data are bundled with it.
+Load the six-frame example in multi-frame shadow fusion. White is lit and black is shadowed. A 2D Euclidean distance transform interpolates the boundaries. Export a single-channel SDF or dual thresholds. The latter packs 16 bits per side into R+B and G+A of an RGBA8 PNG. Keep alpha, disable sRGB and use the matching FaceShape.
 
-## Five-minute feature map
+![Six input masks, fused field and PNG output](docs/showcase/en/fusion.jpg)
 
-| Workspace | Who it's for | First thing to try |
-|---|---|---|
-| [01 Studio](https://ndot.zhuoyulabs.com/?lang=en&page=studio&tab=compare) | LookDev artists | Compare two finishes on the same mesh |
-| [02 Shaders](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=prez-layered-translucency) | Material artists and TAs | Inspect a depth prepass and copy the graph |
-| [03 Optics](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&brush=1&channel=flow&motion=0) | Texture and VFX artists | Paint direction vectors and export a map |
-| [04 Profiling](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=renderdoc) | Rendering and performance teams | Trace a bad pixel back to its draw |
-| [05 Prompts](https://ndot.zhuoyulabs.com/?lang=en&page=prompts&tab=workbench) | Artists writing technical briefs | Add project constraints to a prompt |
+</details>
 
-Use **?** for shortcuts or **Ctrl+K** to search. English covers controls, titles and summaries. Original Chinese prompt bodies and longer capture notes are marked in place.
+### Four details to compare · Browser above, UE below
 
-## What we verified
+![Shield, cooldown, burn dissolve and dual-phase flow](docs/showcase/en/effects.jpg)
 
-- **Unreal Engine 5.6.1** · On Windows with D3D11 / SM5, the two test runs covered 105 native graphs and 119 Custom groups. We imported the graphs, connected outputs, supplied test textures where needed, compiled, saved and reopened the materials. WebGL shows the technique. Lighting, mesh UVs, textures and post-processing still affect the final image.
-- **Android Vulkan** · One Adreno 750 phone ran a UE 5.8.4 valley test at 3200 × 1440 with 2,698 trees. Median GPU time was 12.68 ms for the base scene and 14.36 ms with ink wash and a 2 px outline. We discarded the first 300 of 1,020 frames per setting. These numbers describe that UE scene only.
-- **Offline** · Local Chrome tests opened the single HTML file with the network disabled. No CDN is required.
-- **Unity** · URP examples are integration references. Selected HLSL snippets passed static DXC checks. Unity Editor and device tests are pending.
+[Shield](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=hex-energy-shield) cells break and recover individually. The [cooldown](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=fx-gauge) uses a UMG TextBlock for digits. [Burn dissolve](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=recipes&id=noise-dissolve) uses two-sided Masked with a 0.5 clip. Enable sRGB for BaseTex and disable it on the three vector maps to keep the neutral value at 128.
 
-[Zhuoyu Labs](https://work.zhuoyulabs.com/) · [Author on GitHub](https://github.com/Elviszhuoyu) · [Sphere icon by Gravity UI](https://github.com/gravity-ui/icons/blob/main/LICENSE)
+## Textures, animation and engine setup
+
+### Paint currents and trace contours
+
+Open the [automatic vortex](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&channel=flow&motion=1) and follow the cyan arrows. In [paint mode](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=eddy&channel=flow&brush=1&motion=0), drag along a river and play the preview to verify direction. Use [contours](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=noise-lab&id=contours) for height masks.
+
+![Automatic vortex and flow arrows](docs/showcase/en/flow.jpg)
+
+<details>
+<summary>See a painted flow field and the contour generator</summary>
+
+![Painted vectors](docs/showcase/en/paint.jpg)
+
+![Terrain contours](docs/showcase/en/contours.jpg)
+
+</details>
+
+### Texture workshop
+
+Build a [flipbook](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=textures&id=flipbook) from a GIF or PNG sequence. In the [RGBA packer](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=textures&id=pack), pick ORM or MaskMap and check channel inversion and alpha. Bake a lookup strip with the [ramp editor](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=textures&id=ramp). In the [tile inspector](https://ndot.zhuoyulabs.com/?lang=en&page=optics&tab=textures&id=seamless), offset by 50% to bring edges to the center and use the high-contrast 3×3 view to spot repetition.
+
+<details>
+<summary>Open all four tool views</summary>
+
+![Flipbook](docs/showcase/en/flipbook.jpg)
+
+![Pack and unpack](docs/showcase/en/pack.jpg)
+
+![Ramp LUT](docs/showcase/en/ramp.jpg)
+
+![Seam test](docs/showcase/en/tile.jpg)
+
+</details>
+
+### Soft VAT for fixed-topology animation
+
+[Bake the wing sample](https://ndot.zhuoyulabs.com/?lang=en&page=shaders&tab=vat) to a reference mesh, position and normal maps, and decoding metadata. Keep vertex order stable. Decode the high and low bytes from the two halves of the PNG using the lookup UV and frame index. The single-UV Unity example uses OBJ. Check X and row orientation after import. Changing topology and rigid fracture need separate workflows.
+
+![Contour rendering and wing VAT in Unity URP](docs/showcase/en/urp.jpg)
+
+<details>
+<summary>View browser baking and playback</summary>
+
+![Soft VAT preview](docs/showcase/en/vat.jpg)
+
+</details>
+
+Unity 2022.3 URP captures show contours and wing playback. The wing example uses 4,100 lookup vertices and 37 frames. The Flow and WaveWrite checks cover compilation, import and asset settings. Full visual parity with UE is unverified.
+
+### Profiling · Trace a pixel back to its draw
+
+Start with the [performance map](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=audit), then search [18 troubleshooting cases](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=triage) by symptom. Copy a UE console command or follow the Unity checks. Inspect the draw with [RenderDoc](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=renderdoc) and compare formats, resolution and mip costs in the [budget calculator](https://ndot.zhuoyulabs.com/?lang=en&page=profiling&tab=budget).
+
+![Symptom search and troubleshooting](docs/showcase/en/triage.jpg)
+
+<details>
+<summary>Open the map, capture steps, engine diagnostics and budget calculator</summary>
+
+![Performance map](docs/showcase/en/map.jpg)
+
+![RenderDoc steps](docs/showcase/en/capture.jpg)
+
+![UE commands](docs/showcase/en/commands.jpg)
+
+![Unity checks](docs/showcase/en/unity.jpg)
+
+![Budget calculator](docs/showcase/en/budget.jpg)
+
+</details>
+
+### Import scripts and material instances
+
+1. Review cost and mobile options in the material panel. Expression and sample node counts do not measure GPU instructions.
+2. **UE** Place Python beside the supplied PNGs and follow the script header in the editor. It prepares textures, a parent material and an MI. Paste the native graph, bind the named textures, connect outputs and save. Assign the MI to the mesh and enable overrides in the instance editor.
+3. **Unity** Put the C# script in its specified Editor folder, supply the textures and run Setup under Tools → N-DOT. Connect HLSL or Shader Graph next. Water uses two alternating RG32F targets. Initialize and reset both RG channels to 0.5.
+
+<details>
+<summary>View costs and both script downloads</summary>
+
+![Cost and mobile options](docs/showcase/en/cost.jpg)
+
+![Engine setup scripts](docs/showcase/en/setup.jpg)
+
+</details>
+
+## Offline use and test scope
+
+Open the [studio](https://ndot.zhuoyulabs.com/?lang=en) online and let it cache before reopening offline. If you have the standalone edition, open index.html directly in Chrome without a server. WebGL 2 and floating-point render target support depend on the device. This repository contains the showcase and captures.
+
+The UE 5.8.4 import checks covered Valley, Flow and WaveWrite. In an earlier valley test on one Adreno 750 device at 3200 × 1440, median GPU time was 12.68 ms in the base scene and 14.36 ms with ink wash and a 2 px outline. These measurements apply to that scene.
+
+[LookDev](https://ndot.zhuoyulabs.com/?lang=en&page=studio) · [Prompt workbench](https://ndot.zhuoyulabs.com/?lang=en&page=prompts&tab=workbench) · [Zhuoyu Labs](https://work.zhuoyulabs.com/) · [GitHub](https://github.com/Elviszhuoyu) · [Sphere icon by Gravity UI](https://github.com/gravity-ui/icons/blob/main/LICENSE)
